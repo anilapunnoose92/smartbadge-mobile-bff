@@ -1,0 +1,605 @@
+﻿<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Mobile BFF Design</title>
+  <style>
+    @page { size: A4 landscape; margin: 22mm 18mm; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: #172033;
+      background: #f4f7fb;
+      line-height: 1.45;
+    }
+    .page {
+      max-width: 1180px;
+      margin: 0 auto 26px auto;
+      background: #fff;
+      padding: 34px 42px;
+      border: 1px solid #d9e2ef;
+      box-shadow: 0 8px 26px rgba(15, 23, 42, .08);
+    }
+    .cover {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 58%, #0f766e 100%);
+      color: #fff;
+      min-height: 520px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .eyebrow {
+      text-transform: uppercase;
+      letter-spacing: 1.8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #99f6e4;
+      margin-bottom: 18px;
+    }
+    h1 {
+      font-size: 44px;
+      line-height: 1.05;
+      margin: 0 0 18px 0;
+      letter-spacing: 0;
+    }
+    h2 {
+      font-size: 26px;
+      margin: 0 0 16px 0;
+      color: #0f172a;
+    }
+    h3 {
+      font-size: 18px;
+      margin: 22px 0 8px 0;
+      color: #12355b;
+    }
+    .cover p {
+      max-width: 760px;
+      font-size: 18px;
+      color: #dbeafe;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-top: 28px;
+    }
+    .summary-card {
+      border: 1px solid rgba(255,255,255,.22);
+      background: rgba(255,255,255,.1);
+      padding: 16px;
+      border-radius: 10px;
+    }
+    .summary-card strong {
+      display: block;
+      font-size: 14px;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+    .summary-card span {
+      color: #dbeafe;
+      font-size: 13px;
+    }
+    .section-note {
+      color: #475569;
+      font-size: 14px;
+      margin: -8px 0 18px 0;
+    }
+    .diagram {
+      border: 1px solid #d9e2ef;
+      border-radius: 12px;
+      background: #fbfdff;
+      padding: 16px;
+      margin: 14px 0 20px 0;
+    }
+    svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .box {
+      fill: #ffffff;
+      stroke: #94a3b8;
+      stroke-width: 1.6;
+      rx: 10;
+    }
+    .box-blue { fill: #eef2ff; stroke: #6366f1; }
+    .box-cyan { fill: #ecfeff; stroke: #0891b2; }
+    .box-green { fill: #ecfdf5; stroke: #10b981; }
+    .box-amber { fill: #fffbeb; stroke: #d97706; }
+    .box-pink { fill: #fdf2f8; stroke: #db2777; }
+    .box-dark { fill: #0f172a; stroke: #0f172a; }
+    .label {
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      fill: #172033;
+      text-anchor: middle;
+      dominant-baseline: middle;
+    }
+    .sub {
+      font-size: 11px;
+      font-weight: 500;
+      fill: #475569;
+    }
+    .white { fill: #ffffff; }
+    .line {
+      stroke: #334155;
+      stroke-width: 2;
+      fill: none;
+      marker-end: url(#arrow);
+    }
+    .dash {
+      stroke-dasharray: 6 5;
+    }
+    .legend {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .legend div {
+      font-size: 12px;
+      color: #475569;
+      padding: 9px 10px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      border-radius: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 20px 0;
+      font-size: 13px;
+    }
+    th {
+      background: #12355b;
+      color: #fff;
+      text-align: left;
+      padding: 10px;
+      border: 1px solid #12355b;
+    }
+    td {
+      padding: 10px;
+      border: 1px solid #d9e2ef;
+      vertical-align: top;
+    }
+    tr:nth-child(even) td { background: #f8fafc; }
+    code {
+      background: #edf2f7;
+      border: 1px solid #d9e2ef;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+    }
+    .pill {
+      display: inline-block;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #075985;
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+    ul { margin-top: 8px; }
+    li { margin: 5px 0; }
+  </style>
+</head>
+<body>
+  <section class="page cover">
+    <div class="eyebrow">Mobile BFF Architecture</div>
+    <h1>Config-Driven Orchestration for Employee and Manager Mobile Views</h1>
+    <p>
+      A scalable BFF design that selects the right mobile view, builds the required service graph,
+      executes independent calls in parallel, resolves dependent calls in order, and composes a
+      mobile-ready response from configuration.
+    </p>
+    <div class="summary-grid">
+      <div class="summary-card"><strong>Orchestration</strong><span>Config-driven service graph with dependencies.</span></div>
+      <div class="summary-card"><strong>Flexibility</strong><span>Services, fields, widgets and views live in YAML.</span></div>
+      <div class="summary-card"><strong>Localization</strong><span>Language labels live outside YAML in JSON resources.</span></div>
+      <div class="summary-card"><strong>Resilience</strong><span>Retry, fallback, rate limiting and bulkheads protect the BFF.</span></div>
+    </div>
+  </section>
+
+  <section class="page">
+    <h2>1. High-Level Architecture</h2>
+    <p class="section-note">The BFF validates the JWT, reads YAML orchestration rules, calls required services, derives the view from team data, and returns a mobile payload.</p>
+    <div class="diagram">
+      <svg viewBox="0 0 1280 460" role="img" aria-label="High-level architecture diagram">
+        <defs>
+          <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#334155"/></marker>
+        </defs>
+        <rect class="box box-blue" x="30" y="178" width="150" height="64"/>
+        <text class="label" x="105" y="208">Mobile App</text><text class="label sub" x="105" y="226">or Postman</text>
+
+        <path class="line" d="M180 210 L235 210"/>
+        <rect class="box box-cyan" x="235" y="178" width="145" height="64"/>
+        <text class="label" x="307" y="210">Mobile BFF</text>
+
+        <path class="line" d="M380 210 L435 210"/>
+        <rect class="box" x="435" y="120" width="160" height="58"/>
+        <text class="label" x="515" y="149">JWT Validation</text>
+        <rect class="box box-amber" x="435" y="242" width="160" height="58"/>
+        <text class="label" x="515" y="266">View</text><text class="label sub" x="515" y="282">Resolver</text>
+        <path class="line" d="M515 178 L515 242"/>
+
+        <path class="line" d="M595 271 L665 271"/>
+        <rect class="box box-amber" x="665" y="227" width="180" height="88"/>
+        <text class="label" x="755" y="257">YAML Config</text><text class="label sub" x="755" y="276">services, views, fields</text><text class="label sub" x="755" y="294">dependencies, fallbacks</text>
+
+        <path class="line" d="M845 271 L910 271"/>
+        <rect class="box box-green" x="910" y="227" width="190" height="88"/>
+        <text class="label" x="1005" y="259">Service Graph</text><text class="label sub" x="1005" y="278">required services only</text><text class="label sub" x="1005" y="296">parallel + chained calls</text>
+
+        <path class="line" d="M1100 271 C1138 271 1148 72 1188 72"/>
+        <rect class="box" x="1138" y="42" width="118" height="46"/><text class="label" x="1197" y="65">Employee</text>
+        <rect class="box" x="1138" y="112" width="118" height="46"/><text class="label" x="1197" y="135">Department</text>
+        <rect class="box" x="1138" y="182" width="118" height="46"/><text class="label" x="1197" y="205">Dependants</text>
+        <rect class="box" x="1138" y="252" width="118" height="46"/><text class="label" x="1197" y="275">Preference</text>
+        <rect class="box" x="1138" y="322" width="118" height="46"/><text class="label" x="1197" y="345">Team</text>
+
+        <path class="line dash" d="M1197 88 L1197 112"/>
+        <text class="label sub" x="1124" y="103">depends-on</text>
+        <path class="line" d="M1138 345 C970 420 610 420 390 348"/>
+        <rect class="box box-pink" x="210" y="316" width="210" height="66"/>
+        <text class="label" x="315" y="343">Response Composer</text><text class="label sub" x="315" y="362">view-specific JSON</text>
+      </svg>
+    </div>
+    <div class="legend">
+      <div><strong>Blue</strong>: client entry point</div>
+      <div><strong>Amber</strong>: configuration and view selection</div>
+      <div><strong>Green</strong>: orchestration graph</div>
+      <div><strong>Pink</strong>: final response composition</div>
+    </div>
+  </section>
+
+  <section class="page">
+    <h2>2. Runtime Orchestration Flow</h2>
+    <p class="section-note">The BFF fetches the configured service graph, then selects Manager or Employee view from returned team data.</p>
+    <div class="diagram">
+      <svg viewBox="0 0 1120 380" role="img" aria-label="Runtime orchestration flow">
+        <defs><marker id="arrow2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#334155"/></marker></defs>
+        <style>.line2{stroke:#334155;stroke-width:2;fill:none;marker-end:url(#arrow2)}</style>
+        <rect class="box box-blue" x="30" y="145" width="135" height="66"/><text class="label" x="98" y="170">1. Request</text><text class="label sub" x="98" y="190">Bearer token</text>
+        <path class="line2" d="M165 178 L215 178"/>
+        <rect class="box" x="215" y="145" width="135" height="66"/><text class="label" x="282" y="170">2. Validate</text><text class="label sub" x="282" y="190">JWT</text>
+        <path class="line2" d="M350 178 L400 178"/>
+        <rect class="box box-amber" x="400" y="145" width="145" height="66"/><text class="label" x="472" y="170">3. Infer</text><text class="label sub" x="472" y="190">all view services</text>
+        <path class="line2" d="M545 178 L595 178"/>
+        <rect class="box box-amber" x="595" y="145" width="155" height="66"/><text class="label" x="672" y="170">4. Expand</text><text class="label sub" x="672" y="190">dependencies</text>
+        <path class="line2" d="M750 178 L800 178"/>
+        <rect class="box box-green" x="800" y="145" width="160" height="66"/><text class="label" x="880" y="170">5. Resolve</text><text class="label sub" x="880" y="190">view from team</text>
+        <path class="line2" d="M880 211 C880 260 765 285 665 285"/>
+        <rect class="box box-cyan" x="510" y="252" width="155" height="66"/><text class="label" x="587" y="276">6. Fetch</text><text class="label sub" x="587" y="296">parallel batches</text>
+        <path class="line2" d="M510 285 L455 285"/>
+        <rect class="box box-amber" x="300" y="252" width="155" height="66"/><text class="label" x="378" y="276">Fallback</text><text class="label sub" x="378" y="296">timeout / error</text>
+        <path class="line2" d="M300 285 L245 285"/>
+        <rect class="box box-pink" x="70" y="252" width="175" height="66"/><text class="label" x="158" y="276">7. Compose</text><text class="label sub" x="158" y="296">mobile JSON</text>
+      </svg>
+    </div>
+    <table>
+      <tr><th>Step</th><th>What Happens</th><th>Why It Matters</th></tr>
+      <tr><td>View selection</td><td>The BFF checks team member count after downstream data is fetched.</td><td>Manager view is returned only when team members are greater than one.</td></tr>
+      <tr><td>Service graph</td><td>Field sources across configured views imply required services.</td><td>The BFF has the data needed to decide the final view.</td></tr>
+      <tr><td>Dependencies</td><td><code>department</code> waits for <code>employee.department_id</code>.</td><td>Chained orchestration is supported cleanly.</td></tr>
+      <tr><td>Fallback</td><td>Timeouts or service failures return configured fallback data.</td><td>Local demos and degraded responses remain stable.</td></tr>
+    </table>
+  </section>
+
+  <section class="page">
+    <h2>3. Employee and Manager View Graphs</h2>
+    <div class="diagram">
+      <svg viewBox="0 0 1120 620" role="img" aria-label="Employee and Manager view graphs">
+        <defs><marker id="arrow3" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#334155"/></marker></defs>
+        <style>.line3{stroke:#334155;stroke-width:2;fill:none;marker-end:url(#arrow3)}.thin{stroke-width:1.5}.lane{fill:#ffffff;stroke:#d9e2ef;stroke-width:1.4;rx:14}.lane-title{font-size:18px;font-weight:700;fill:#0f172a}</style>
+
+        <rect class="lane" x="30" y="30" width="1060" height="250"/>
+        <text class="lane-title" x="60" y="62">Employee View: personal profile, checklist and employee actions</text>
+        <rect class="box box-blue" x="60" y="100" width="150" height="58"/><text class="label" x="135" y="123">Team Members</text><text class="label sub" x="135" y="140">&lt;= 1</text>
+        <path class="line3" d="M210 129 L260 129"/>
+        <rect class="box box-amber" x="260" y="100" width="155" height="58"/><text class="label" x="337" y="123">EMPLOYEE</text><text class="label sub" x="337" y="140">selected view</text>
+        <path class="line3" d="M415 129 L470 129"/>
+        <rect class="box box-green" x="470" y="82" width="170" height="94"/><text class="label" x="555" y="110">Required</text><text class="label sub" x="555" y="130">employee, department,</text><text class="label sub" x="555" y="148">dependants, preference</text>
+        <path class="line3" d="M640 129 L700 129"/>
+        <rect class="box" x="700" y="58" width="130" height="44"/><text class="label" x="765" y="80">Employee</text>
+        <rect class="box" x="700" y="118" width="130" height="44"/><text class="label" x="765" y="140">Dependants</text>
+        <rect class="box" x="700" y="178" width="130" height="44"/><text class="label" x="765" y="200">Preference</text>
+        <rect class="box" x="865" y="58" width="130" height="44"/><text class="label" x="930" y="80">Department</text>
+        <path class="line3 thin" d="M830 80 L865 80"/><text class="label sub" x="847" y="68">depends</text>
+        <path class="line3" d="M830 140 C880 140 910 165 930 208"/>
+        <path class="line3" d="M830 200 L900 215"/>
+        <path class="line3" d="M995 80 C1030 120 1030 185 965 218"/>
+        <rect class="box box-pink" x="890" y="218" width="170" height="52"/><text class="label" x="975" y="240">Employee Home</text><text class="label sub" x="975" y="256">widgets + actions</text>
+
+        <rect class="lane" x="30" y="330" width="1060" height="250"/>
+        <text class="lane-title" x="60" y="362">Manager View: selected only when the employee has more than one team member</text>
+        <rect class="box box-blue" x="60" y="400" width="170" height="58"/><text class="label" x="145" y="423">Team Members</text><text class="label sub" x="145" y="440">&gt; 1</text>
+        <path class="line3" d="M230 429 L280 429"/>
+        <rect class="box box-amber" x="280" y="400" width="155" height="58"/><text class="label" x="357" y="423">MANAGER</text><text class="label sub" x="357" y="440">selected view</text>
+        <path class="line3" d="M435 429 L490 429"/>
+        <rect class="box box-green" x="490" y="382" width="170" height="94"/><text class="label" x="575" y="410">Required</text><text class="label sub" x="575" y="430">employee, department,</text><text class="label sub" x="575" y="448">team, preference</text>
+        <path class="line3" d="M660 429 L720 429"/>
+        <rect class="box" x="720" y="358" width="130" height="44"/><text class="label" x="785" y="380">Employee</text>
+        <rect class="box" x="720" y="428" width="130" height="44"/><text class="label" x="785" y="450">Team</text>
+        <rect class="box" x="720" y="498" width="130" height="44"/><text class="label" x="785" y="520">Preference</text>
+        <rect class="box" x="885" y="358" width="130" height="44"/><text class="label" x="950" y="380">Department</text>
+        <path class="line3 thin" d="M850 380 L885 380"/><text class="label sub" x="867" y="368">depends</text>
+        <path class="line3" d="M850 450 C900 450 925 475 950 508"/>
+        <path class="line3" d="M850 520 L920 525"/>
+        <path class="line3" d="M1015 380 C1050 425 1045 492 985 520"/>
+        <rect class="box box-pink" x="910" y="518" width="170" height="52"/><text class="label" x="995" y="540">Manager Home</text><text class="label sub" x="995" y="556">team + approvals</text>
+      </svg>
+    </div>
+  </section>
+
+  <section class="page">
+    <h2>4. Class Diagram View</h2>
+    <p class="section-note">The Java code stays generic. New service orchestration is added through configuration rather than new client classes.</p>
+    <div class="diagram">
+      <svg viewBox="0 0 1120 520" role="img" aria-label="Class diagram">
+        <defs><marker id="arrow4" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#334155"/></marker></defs>
+        <style>.line4{stroke:#334155;stroke-width:2;fill:none;marker-end:url(#arrow4)}</style>
+        <rect class="box box-blue" x="40" y="190" width="170" height="70"/><text class="label" x="125" y="217">ProfileController</text><text class="label sub" x="125" y="237">REST endpoint</text>
+        <path class="line4" d="M210 225 L275 225"/>
+        <rect class="box box-green" x="275" y="170" width="210" height="110"/><text class="label" x="380" y="205">ProfileService</text><text class="label sub" x="380" y="225">team-based view</text><text class="label sub" x="380" y="243">service graph</text><text class="label sub" x="380" y="261">response compose</text>
+        <path class="line4" d="M485 205 L565 130"/>
+        <rect class="box box-cyan" x="565" y="75" width="210" height="90"/><text class="label" x="670" y="108">DownstreamClient</text><text class="label sub" x="670" y="128">WebClient + retry</text><text class="label sub" x="670" y="146">bulkhead + fallback</text>
+        <path class="line4" d="M485 250 L565 335"/>
+        <rect class="box box-amber" x="565" y="300" width="210" height="90"/><text class="label" x="670" y="333">BffProperties</text><text class="label sub" x="670" y="353">YAML binding</text>
+        <path class="line4" d="M775 120 L850 120"/>
+        <rect class="box" x="850" y="75" width="220" height="90"/><text class="label" x="960" y="106">DownstreamService</text><text class="label sub" x="960" y="126">uri, retry, bulkhead</text><text class="label sub" x="960" y="144">timeout, depends-on</text>
+        <path class="line4" d="M775 345 L850 305"/>
+        <rect class="box" x="850" y="255" width="220" height="78"/><text class="label" x="960" y="286">ResponseConfig</text><text class="label sub" x="960" y="306">fields per view</text>
+        <path class="line4" d="M960 333 L960 382"/>
+        <rect class="box" x="850" y="382" width="220" height="78"/><text class="label" x="960" y="413">ResponseField</text><text class="label sub" x="960" y="433">source, value, items</text>
+        <rect class="box" x="40" y="360" width="170" height="70"/><text class="label" x="125" y="387">SecurityConfig</text><text class="label sub" x="125" y="407">JWT security</text>
+        <path class="line4" d="M210 395 L275 395"/>
+        <rect class="box" x="275" y="360" width="210" height="70"/><text class="label" x="380" y="387">GatewayRateLimit</text><text class="label sub" x="380" y="407">Bucket4j filter</text>
+      </svg>
+    </div>
+    <table>
+      <tr><th>Class</th><th>Responsibility</th></tr>
+      <tr><td><code>ProfileService</code></td><td>Infers service graph, resolves dependencies, selects the view from team data and builds the final response.</td></tr>
+      <tr><td><code>DownstreamClient</code></td><td>Generic WebClient wrapper with timeout, retry, bulkhead, fallback and response normalization.</td></tr>
+      <tr><td><code>BffProperties</code></td><td>Typed binding for services, localization, views, fields, fallback data, retry and bulkhead instance names.</td></tr>
+      <tr><td><code>GatewayRateLimitFilter</code></td><td>Bucket4j WebFlux filter that rejects excessive profile requests with <code>429</code>.</td></tr>
+    </table>
+  </section>
+
+  <section class="page">
+    <h2>5. Extension Model</h2>
+    <table>
+      <tr><th>Extension</th><th>Where to Change</th><th>Java Change?</th></tr>
+      <tr><td>Add a downstream service</td><td><code>bff.profile.services</code></td><td>No, for simple REST composition</td></tr>
+      <tr><td>Add a response field</td><td><code>bff.profile.views.&lt;VIEW&gt;.fields</code></td><td>No</td></tr>
+      <tr><td>Add a widget/action</td><td><code>items</code> under the view</td><td>No</td></tr>
+      <tr><td>Add a chained call</td><td><code>depends-on</code> and <code>uri-variables</code></td><td>No</td></tr>
+      <tr><td>Add a view</td><td><code>bff.profile.views.&lt;VIEW&gt;</code></td><td>No for static mapping, yes when adding new selection rules</td></tr>
+      <tr><td>Add a label</td><td><code>src/main/resources/i18n/profile_*.json</code></td><td>No</td></tr>
+      <tr><td>Change throttling limits</td><td><code>bff.gateway.rate-limit</code> or <code>resilience4j.bulkhead.instances</code></td><td>No</td></tr>
+      <tr><td>Add business rules</td><td>Java mapper/service layer</td><td>Yes</td></tr>
+    </table>
+
+    <h3>Recommended Boundary</h3>
+    <p>
+      Keep orchestration, simple field mapping, fallback data, widgets, quick actions, localization resource paths, throttling limits, timeouts and service routing in configuration.
+      Keep validation, authorization decisions, complex transformations, versioned contracts and audit behavior in Java.
+    </p>
+  </section>
+
+  <section class="page">
+    <h2>6. Internationalization / Internalization</h2>
+    <p class="section-note">Display labels are externalized from orchestration YAML and resolved by locale at response composition time.</p>
+
+    <div class="diagram">
+      <svg viewBox="0 0 1120 300" role="img" aria-label="Internationalization flow">
+        <defs><marker id="arrow6" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#334155"/></marker></defs>
+        <style>.line6{stroke:#334155;stroke-width:2;fill:none;marker-end:url(#arrow6)}</style>
+        <rect class="box box-blue" x="40" y="112" width="155" height="66"/><text class="label" x="117" y="136">Preference</text><text class="label sub" x="117" y="156">locale: en/ar</text>
+        <path class="line6" d="M195 145 L250 145"/>
+        <rect class="box box-amber" x="250" y="112" width="180" height="66"/><text class="label" x="340" y="136">Locale Resolver</text><text class="label sub" x="340" y="156">normalize language</text>
+        <path class="line6" d="M430 145 L485 145"/>
+        <rect class="box box-green" x="485" y="78" width="195" height="66"/><text class="label" x="582" y="102">profile_en.json</text><text class="label sub" x="582" y="122">English labels</text>
+        <rect class="box box-green" x="485" y="166" width="195" height="66"/><text class="label" x="582" y="190">profile_ar.json</text><text class="label sub" x="582" y="210">Arabic labels</text>
+        <path class="line6" d="M680 111 L760 145"/>
+        <path class="line6" d="M680 199 L760 145"/>
+        <rect class="box box-pink" x="760" y="112" width="210" height="66"/><text class="label" x="865" y="136">Localized Items</text><text class="label sub" x="865" y="156">title + subtitle by id</text>
+      </svg>
+    </div>
+
+    <table>
+      <tr><th>Concern</th><th>Design</th></tr>
+      <tr><td>Supported languages</td><td><code>en</code> and <code>ar</code> are configured under <code>bff.profile.localization.supported-locales</code>.</td></tr>
+      <tr><td>Label storage</td><td>Labels are stored in <code>src/main/resources/i18n/profile_en.json</code> and <code>src/main/resources/i18n/profile_ar.json</code>.</td></tr>
+      <tr><td>Resource pattern</td><td><code>i18n/profile_%s.json</code> allows one JSON file per language.</td></tr>
+      <tr><td>Lookup key</td><td><code>ProfileLocalizationService</code> resolves item labels by <code>id</code>, with <code>type</code> as fallback.</td></tr>
+      <tr><td>Fallback</td><td>If the requested locale is missing or unsupported, the configured default locale is used.</td></tr>
+    </table>
+  </section>
+
+  <section class="page">
+    <h2>7. Team-Based View Decision</h2>
+    <p class="section-note">The manager view is not selected only because a JWT role says MANAGER. It is selected when downstream team data proves that the employee manages more than one team member.</p>
+
+    <table>
+      <tr><th>Input</th><th>Decision</th><th>Returned View</th></tr>
+      <tr><td><code>team.members.size() &gt; 1</code></td><td>Employee has a team large enough for manager experience.</td><td><code>MANAGER</code></td></tr>
+      <tr><td><code>team.members.size() &lt;= 1</code></td><td>No manager dashboard is needed.</td><td><code>EMPLOYEE</code></td></tr>
+      <tr><td>Team service unavailable</td><td>Fallback team payload is used; if it has more than one member, manager view is selected.</td><td>Data-driven</td></tr>
+    </table>
+
+    <h3>Fields Checked</h3>
+    <ul>
+      <li><code>team.members</code> from the team service response.</li>
+      <li><code>employee.team_members</code> as an employee-service shape fallback.</li>
+      <li><code>employee.teamMembers</code> as a camelCase fallback.</li>
+    </ul>
+
+    <h3>Why This Matters</h3>
+    <p>
+      Role claims are useful for authorization, but team ownership is business data. Selecting the view from returned team data avoids showing manager features to employees who do not have a team.
+    </p>
+  </section>
+
+  <section class="page">
+    <h2>8. Throttling and Downstream Protection</h2>
+    <p class="section-note">The BFF protects itself with request rate limiting and protects downstream services with concurrency bulkheads before retry and fallback.</p>
+
+    <div class="diagram">
+      <svg viewBox="0 0 1120 320" role="img" aria-label="Throttling and bulkhead flow">
+        <defs><marker id="arrow8" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#334155"/></marker></defs>
+        <style>.line8{stroke:#334155;stroke-width:2;fill:none;marker-end:url(#arrow8)}</style>
+        <rect class="box box-blue" x="35" y="125" width="130" height="64"/><text class="label" x="100" y="150">Client</text><text class="label sub" x="100" y="168">mobile app</text>
+        <path class="line8" d="M165 157 L220 157"/>
+        <rect class="box box-amber" x="220" y="112" width="175" height="90"/><text class="label" x="307" y="140">Bucket4j</text><text class="label sub" x="307" y="160">60 req/min/user</text><text class="label sub" x="307" y="178">429 if exhausted</text>
+        <path class="line8" d="M395 157 L450 157"/>
+        <rect class="box box-cyan" x="450" y="112" width="165" height="90"/><text class="label" x="532" y="140">BFF</text><text class="label sub" x="532" y="160">orchestration</text><text class="label sub" x="532" y="178">composition</text>
+        <path class="line8" d="M615 157 L670 157"/>
+        <rect class="box box-green" x="670" y="112" width="190" height="90"/><text class="label" x="765" y="140">Bulkhead</text><text class="label sub" x="765" y="160">max concurrent</text><text class="label sub" x="765" y="178">per service</text>
+        <path class="line8" d="M860 157 L920 157"/>
+        <rect class="box" x="920" y="52" width="150" height="46"/><text class="label" x="995" y="75">Employee</text>
+        <rect class="box" x="920" y="132" width="150" height="46"/><text class="label" x="995" y="155">Preference</text>
+        <rect class="box" x="920" y="212" width="150" height="46"/><text class="label" x="995" y="235">Team</text>
+      </svg>
+    </div>
+
+    <table>
+      <tr><th>Protection</th><th>Implementation</th><th>Current Policy</th></tr>
+      <tr><td>API rate limiting</td><td><code>GatewayRateLimitFilter</code> with Bucket4j.</td><td><code>60</code> requests per minute per JWT <code>oid</code>.</td></tr>
+      <tr><td>Rate limit response</td><td>Request is rejected before controller work starts.</td><td><code>HTTP 429 Too Many Requests</code>.</td></tr>
+      <tr><td>Downstream throttling</td><td>Resilience4j <code>BulkheadOperator</code> around WebClient calls.</td><td>Per-service concurrent call limits.</td></tr>
+      <tr><td>Retry</td><td>Resilience4j <code>RetryOperator</code> after bulkhead acquisition.</td><td><code>3</code> attempts with <code>200ms</code> wait.</td></tr>
+      <tr><td>Fallback</td><td>Configured fallback payload after timeout, retry exhaustion or bulkhead rejection.</td><td>Stable degraded profile response.</td></tr>
+    </table>
+
+    <h3>Configured Bulkheads</h3>
+    <p>
+      <code>employeeService=100</code>, <code>departmentService=100</code>, <code>dependantsService=80</code>,
+      <code>preferenceService=50</code>, and <code>teamService=80</code> max concurrent calls.
+    </p>
+  </section>
+
+  <section class="page">
+    <h2>9. Prevent Direct Outside Access</h2>
+    <p class="section-note">Only the BFF/API gateway should be externally reachable. Employee, preference and other downstream services must remain private and accept only trusted service-to-service traffic.</p>
+
+    <div class="diagram">
+      <svg viewBox="0 0 1120 330" role="img" aria-label="Private downstream service access">
+        <defs><marker id="arrow9" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#334155"/></marker></defs>
+        <style>.line9{stroke:#334155;stroke-width:2;fill:none;marker-end:url(#arrow9)}.deny{stroke:#dc2626;stroke-width:3;fill:none}.private-zone{fill:#f8fafc;stroke:#cbd5e1;stroke-width:1.5;rx:14}</style>
+        <rect class="box box-blue" x="40" y="130" width="150" height="66"/><text class="label" x="115" y="154">Internet</text><text class="label sub" x="115" y="174">mobile clients</text>
+        <path class="line9" d="M190 163 L260 163"/>
+        <rect class="box box-cyan" x="260" y="130" width="170" height="66"/><text class="label" x="345" y="154">Mobile BFF</text><text class="label sub" x="345" y="174">public endpoint</text>
+        <rect class="private-zone" x="500" y="42" width="560" height="245"/>
+        <text class="label" x="780" y="70">Private Network / Cluster</text>
+        <path class="line9" d="M430 163 L550 105"/>
+        <path class="line9" d="M430 163 L550 165"/>
+        <path class="line9" d="M430 163 L550 225"/>
+        <rect class="box" x="550" y="82" width="180" height="52"/><text class="label" x="640" y="108">Employee Service</text>
+        <rect class="box" x="550" y="142" width="180" height="52"/><text class="label" x="640" y="168">Preference Service</text>
+        <rect class="box" x="550" y="202" width="180" height="52"/><text class="label" x="640" y="228">Team Service</text>
+        <path class="deny" d="M190 232 C360 310 735 315 920 245"/>
+        <path class="deny" d="M902 235 L938 255"/>
+        <path class="deny" d="M938 235 L902 255"/>
+        <text class="label sub" x="520" y="304">External clients cannot call downstream services directly</text>
+        <rect class="box box-green" x="800" y="122" width="210" height="86"/><text class="label" x="905" y="150">Service Identity</text><text class="label sub" x="905" y="170">OAuth2 client credentials</text><text class="label sub" x="905" y="188">mTLS or mesh policy</text>
+      </svg>
+    </div>
+
+    <table>
+      <tr><th>Layer</th><th>Control</th><th>Purpose</th></tr>
+      <tr><td>Network/platform</td><td>Expose only BFF. Keep downstream services on private Docker networks, Kubernetes <code>ClusterIP</code>, or private subnets.</td><td>Prevents external traffic from reaching internal services.</td></tr>
+      <tr><td>Downstream services</td><td>Validate BFF service identity using OAuth2 client credentials, mTLS, service mesh policy, or an internal secret for short-term setups.</td><td>Protects services even if network exposure is misconfigured.</td></tr>
+      <tr><td>BFF</td><td>Authenticate mobile users, apply rate limiting, authorize profile access, and call private service DNS names.</td><td>Centralizes mobile-facing API behavior.</td></tr>
+    </table>
+
+    <h3>Docker Compose Rule</h3>
+    <p>Use <code>ports</code> only for the BFF. Use <code>expose</code> for internal services.</p>
+    <p><code>mobile-bff: ports: ["8080:8080"]</code></p>
+    <p><code>employee-service: expose: ["8081"]</code></p>
+    <p><code>preference-service: expose: ["8082"]</code></p>
+
+    <h3>Kubernetes Rule</h3>
+    <p>
+      Publish the BFF through <code>Ingress</code>, <code>Gateway</code>, or <code>LoadBalancer</code>.
+      Keep employee, preference and team services as <code>ClusterIP</code>. Do not create public <code>Ingress</code>,
+      <code>NodePort</code>, or <code>LoadBalancer</code> resources for downstream services.
+    </p>
+
+    <h3>Firewall Rule</h3>
+    <p><code>Internet -> BFF: allow</code></p>
+    <p><code>Internet -> employee-service/preference-service/team-service: deny</code></p>
+    <p><code>BFF -> employee-service/preference-service/team-service: allow</code></p>
+  </section>
+
+  <section class="page">
+    <h2>10. CI/CD and Container Deployment</h2>
+    <p class="section-note">The BFF is stateless and container-friendly. The recommended deployment model is build once, configure per environment, and roll out safely using platform health checks.</p>
+    <div class="diagram">
+      <svg viewBox="0 0 1120 360" role="img" aria-label="CI CD container deployment flow">
+        <defs><marker id="arrow5" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#334155"/></marker></defs>
+        <style>.line5{stroke:#334155;stroke-width:2;fill:none;marker-end:url(#arrow5)}</style>
+        <rect class="box box-blue" x="25" y="130" width="120" height="58"/><text class="label" x="85" y="154">Commit</text><text class="label sub" x="85" y="172">Git</text>
+        <path class="line5" d="M145 159 L185 159"/>
+        <rect class="box" x="185" y="130" width="120" height="58"/><text class="label" x="245" y="154">CI</text><text class="label sub" x="245" y="172">Build + test</text>
+        <path class="line5" d="M305 159 L345 159"/>
+        <rect class="box box-cyan" x="345" y="130" width="135" height="58"/><text class="label" x="412" y="154">Containerize</text><text class="label sub" x="412" y="172">Docker image</text>
+        <path class="line5" d="M480 159 L520 159"/>
+        <rect class="box box-amber" x="520" y="130" width="120" height="58"/><text class="label" x="580" y="154">Scan</text><text class="label sub" x="580" y="172">deps + image</text>
+        <path class="line5" d="M640 159 L680 159"/>
+        <rect class="box" x="680" y="130" width="125" height="58"/><text class="label" x="742" y="154">Registry</text><text class="label sub" x="742" y="172">push image</text>
+        <path class="line5" d="M805 159 L845 159"/>
+        <rect class="box box-green" x="845" y="130" width="125" height="58"/><text class="label" x="907" y="154">Deploy</text><text class="label sub" x="907" y="172">K8s / platform</text>
+        <path class="line5" d="M907 188 C907 245 805 260 715 260"/>
+        <rect class="box box-pink" x="585" y="232" width="130" height="58"/><text class="label" x="650" y="255">Verify</text><text class="label sub" x="650" y="273">health + smoke</text>
+        <path class="line5" d="M585 260 L465 260"/>
+        <rect class="box box-green" x="325" y="232" width="140" height="58"/><text class="label" x="395" y="255">Rollout</text><text class="label sub" x="395" y="273">rolling/canary</text>
+      </svg>
+    </div>
+
+    <table>
+      <tr><th>Stage</th><th>Responsibility</th></tr>
+      <tr><td>Validate</td><td>Compile, run tests, verify YAML binding, and run static checks.</td></tr>
+      <tr><td>Package</td><td>Run <code>mvn clean package</code> and produce the Spring Boot jar.</td></tr>
+      <tr><td>Containerize</td><td>Build a Docker image from the packaged jar.</td></tr>
+      <tr><td>Scan</td><td>Scan dependencies and image layers before promotion.</td></tr>
+      <tr><td>Publish</td><td>Push a versioned image to ACR, ECR, GCR, Harbor, or another registry.</td></tr>
+      <tr><td>Deploy</td><td>Deploy to Kubernetes, OpenShift, Azure Container Apps, ECS, or another container platform.</td></tr>
+      <tr><td>Verify</td><td>Run readiness checks and smoke tests for Employee and Manager views.</td></tr>
+    </table>
+
+    <h3>Container Build</h3>
+    <p><code>mvn clean package</code></p>
+    <p><code>docker build -t mobile-bff:1.0.0 .</code></p>
+
+    <h3>Runtime Configuration</h3>
+    <p>
+      Build the image once and configure it per environment using platform configuration. JWT issuer URI,
+      downstream URLs, timeouts, enabled services, views, localization resources, throttling limits and fallback policy should be externalized.
+      Secrets must come from platform secrets, not from source-controlled YAML.
+    </p>
+
+    <h3>Deployment Strategy</h3>
+    <table>
+      <tr><th>Strategy</th><th>Best Use</th></tr>
+      <tr><td>Rolling update</td><td>Default stateless BFF deployment.</td></tr>
+      <tr><td>Blue-green</td><td>Safer for major response contract changes.</td></tr>
+      <tr><td>Canary</td><td>Best for releasing new views, throttling rules or orchestration rules gradually.</td></tr>
+    </table>
+
+    <h3>Production Hardening Checklist</h3>
+    <ul>
+      <li>Replace local mock JWT with real issuer validation.</li>
+      <li>Add Spring Boot Actuator readiness and liveness endpoints.</li>
+      <li>Use short downstream timeouts and monitor fallback usage.</li>
+      <li>Expose only the BFF publicly; keep downstream services private.</li>
+      <li>Require service-to-service identity for calls from the BFF to downstream services.</li>
+      <li>Add structured logs, correlation IDs and service latency metrics.</li>
+      <li>Use image scanning, dependency scanning and post-deployment smoke tests.</li>
+      <li>Version response contracts when mobile clients depend on stable schemas.</li>
+    </ul>
+  </section>
+</body>
+</html>

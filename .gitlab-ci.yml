@@ -1,0 +1,12 @@
+stages:
+  - build
+  - test
+
+maven-build:
+  image: maven:3.9-eclipse-temurin-17
+  stage: build
+  script:
+    - mvn -B clean package
+  artifacts:
+    paths:
+      - target/*.jar

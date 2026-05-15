@@ -1,0 +1,47 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------------< com.emirates.smartbadge:mobile-bff >-----------------
+[INFO] Building smartbadge-mobile-bff 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] >>> spring-boot:3.3.8:run (default-cli) > test-compile @ mobile-bff >>>
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ mobile-bff ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 12 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ mobile-bff ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ mobile-bff ---
+[INFO] skip non existing resourceDirectory C:\Users\Anila\Documents\Hackathon\smartbadge-mobile-bff\smartbadge-mobile-bff\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ mobile-bff ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] <<< spring-boot:3.3.8:run (default-cli) < test-compile @ mobile-bff <<<
+[INFO] 
+[INFO] 
+[INFO] --- spring-boot:3.3.8:run (default-cli) @ mobile-bff ---
+[INFO] Attaching agents: []
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.8)
+
+2026-05-15T15:56:07.311+04:00  INFO 14544 --- [           main] c.e.s.m.SmartBadgeMobileBffApplication   : Starting SmartBadgeMobileBffApplication using Java 25.0.2 with PID 14544 (C:\Users\Anila\Documents\Hackathon\smartbadge-mobile-bff\smartbadge-mobile-bff\target\classes started by Anila in C:\Users\Anila\Documents\Hackathon\smartbadge-mobile-bff\smartbadge-mobile-bff)
+2026-05-15T15:56:07.318+04:00  INFO 14544 --- [           main] c.e.s.m.SmartBadgeMobileBffApplication   : The following 1 profile is active: "local"
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::allocateMemory has been called by io.netty.util.internal.PlatformDependent0$2 (file:/C:/Users/Anila/.m2/repository/io/netty/netty-common/4.1.117.Final/netty-common-4.1.117.Final.jar)
+WARNING: Please consider reporting this to the maintainers of class io.netty.util.internal.PlatformDependent0$2
+WARNING: sun.misc.Unsafe::allocateMemory will be removed in a future release
+2026-05-15T15:56:11.643+04:00  INFO 14544 --- [           main] o.s.v.b.OptionalValidatorFactoryBean     : Failed to set up a Bean Validation provider: jakarta.validation.NoProviderFoundException: Unable to create a Configuration, because no Jakarta Bean Validation provider could be found. Add a provider like Hibernate Validator (RI) to your classpath.
+2026-05-15T15:56:11.928+04:00  INFO 14544 --- [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-05-15T15:56:12.991+04:00  INFO 14544 --- [           main] o.s.b.web.embedded.netty.NettyWebServer  : Netty started on port 8080 (http)
+2026-05-15T15:56:13.020+04:00  INFO 14544 --- [           main] c.e.s.m.SmartBadgeMobileBffApplication   : Started SmartBadgeMobileBffApplication in 6.89 seconds (process running for 7.775)

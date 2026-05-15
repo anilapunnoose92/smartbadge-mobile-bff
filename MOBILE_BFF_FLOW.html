@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smartbadge Mobile BFF Request Flow</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172033;
+      --muted: #5c667a;
+      --line: #d9dfeb;
+      --panel: #f7f9fc;
+      --accent: #0066cc;
+      --accent-soft: #e8f2ff;
+      --ok: #167a4a;
+      --warn: #aa5d00;
+      --code: #20293a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--ink);
+      background: #ffffff;
+      line-height: 1.55;
+    }
+
+    header {
+      border-bottom: 1px solid var(--line);
+      background: var(--panel);
+      padding: 36px 24px 28px;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 28px 24px 56px;
+    }
+
+    h1,
+    h2,
+    h3 {
+      line-height: 1.2;
+      margin: 0;
+    }
+
+    h1 {
+      max-width: 1100px;
+      margin: 0 auto;
+      font-size: 34px;
+    }
+
+    header p {
+      max-width: 1100px;
+      margin: 12px auto 0;
+      color: var(--muted);
+      font-size: 17px;
+    }
+
+    section {
+      padding: 26px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    section:last-child {
+      border-bottom: 0;
+    }
+
+    h2 {
+      margin-bottom: 12px;
+      font-size: 24px;
+    }
+
+    h3 {
+      margin: 22px 0 8px;
+      font-size: 18px;
+    }
+
+    p {
+      margin: 8px 0;
+    }
+
+    ul,
+    ol {
+      margin: 10px 0 0;
+      padding-left: 24px;
+    }
+
+    li {
+      margin: 6px 0;
+    }
+
+    code,
+    pre {
+      font-family: Consolas, "Courier New", monospace;
+    }
+
+    code {
+      color: var(--code);
+      background: #eef2f7;
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+
+    pre {
+      overflow-x: auto;
+      background: #111827;
+      color: #f4f7fb;
+      padding: 14px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .summary div,
+    .step,
+    .note {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #ffffff;
+      padding: 14px;
+    }
+
+    .summary strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .summary span,
+    .note {
+      color: var(--muted);
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .step {
+      position: relative;
+      min-height: 122px;
+    }
+
+    .step .number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      margin-bottom: 10px;
+      border-radius: 50%;
+      color: #ffffff;
+      background: var(--accent);
+      font-weight: 700;
+    }
+
+    .step strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .step p {
+      color: var(--muted);
+      font-size: 14px;
+      margin: 0;
+    }
+
+    .tag {
+      display: inline-block;
+      margin: 3px 4px 3px 0;
+      padding: 3px 8px;
+      border-radius: 999px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .note {
+      background: var(--panel);
+    }
+
+    .ok {
+      color: var(--ok);
+      font-weight: 700;
+    }
+
+    .warn {
+      color: var(--warn);
+      font-weight: 700;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 15px;
+    }
+
+    th,
+    td {
+      text-align: left;
+      vertical-align: top;
+      border: 1px solid var(--line);
+      padding: 10px;
+    }
+
+    th {
+      background: var(--panel);
+    }
+
+    @media (max-width: 850px) {
+      .summary,
+      .flow,
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Smartbadge Mobile BFF Request Flow</h1>
+    <p>
+      This document explains how a request travels from the mobile UI to the Mobile BFF,
+      how authentication and rate limiting work, how backend services are called, and how
+      the final profile response is built.
+    </p>
+  </header>
+
+  <main>
+    <section>
+      <h2>What This Project Does</h2>
+      <p>
+        This project is a <strong>Mobile BFF</strong>, meaning Backend For Frontend.
+        The mobile app calls this BFF instead of calling many backend services directly.
+      </p>
+      <p>
+        The mobile app sends one request to <code>/bff/v1/me</code>. The BFF validates
+        the JWT, identifies the employee, calls required backend services, combines the data,
+        localizes labels, and returns one mobile-ready JSON response.
+      </p>
+
+      <div class="summary">
+        <div>
+          <strong>Input</strong>
+          <span>Mobile request with a bearer JWT.</span>
+        </div>
+        <div>
+          <strong>Processing</strong>
+          <span>Security, rate limit, downstream calls, fallback, mapping, localization.</span>
+        </div>
+        <div>
+          <strong>Output</strong>
+          <span>One profile response shaped for the mobile UI.</span>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>End-To-End Flow</h2>
+      <div class="flow">
+        <div class="step">
+          <span class="number">1</span>
+          <strong>Mobile UI</strong>
+          <p>Sends <code>POST /bff/v1/me</code> with <code>Authorization: Bearer &lt;jwt&gt;</code>.</p>
+        </div>
+        <div class="step">
+          <span class="number">2</span>
+          <strong>Spring Security</strong>
+          <p>Validates token signature, issuer, authentication, and roles.</p>
+        </div>
+        <div class="step">
+          <span class="number">3</span>
+          <strong>Rate Limit Filter</strong>
+          <p>Uses the JWT <code>staff_id</code> claim to limit requests per employee.</p>
+        </div>
+        <div class="step">
+          <span class="number">4</span>
+          <strong>Controller</strong>
+          <p>Routes the request to <code>ProfileService.getProfile()</code>.</p>
+        </div>
+        <div class="step">
+          <span class="number">5</span>
+          <strong>Profile Service</strong>
+          <p>Reads config, resolves required services, and prepares backend calls.</p>
+        </div>
+        <div class="step">
+          <span class="number">6</span>
+          <strong>Downstream Client</strong>
+          <p>Calls employee, department, dependants, preference, and team services.</p>
+        </div>
+        <div class="step">
+          <span class="number">7</span>
+          <strong>Response Builder</strong>
+          <p>Chooses employee or manager view and maps configured fields.</p>
+        </div>
+        <div class="step">
+          <span class="number">8</span>
+          <strong>Mobile Response</strong>
+          <p>Returns one JSON payload ready for the mobile app to render.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Mobile Request</h2>
+      <p>The mobile app sends a request like this:</p>
+      <pre><code>POST /bff/v1/me
+Authorization: Bearer eyJ...</code></pre>
+
+      <p>The JWT should contain claims similar to this:</p>
+      <pre><code>{
+  "iss": "https://login.microsoftonline.com/0699ede5-d90a-4140-8978-efdf08d3898e/v2.0",
+  "staff_id": "EMP10234",
+  "roles": ["EMPLOYEE", "MANAGER"]
+}</code></pre>
+
+      <p>
+        The BFF uses <code>staff_id</code> as the employee identifier and <code>roles</code>
+        to authorize access to the profile endpoint.
+      </p>
+    </section>
+
+    <section>
+      <h2>Security</h2>
+      <p>
+        Security is configured in <code>SecurityConfig.java</code>. The profile endpoint requires
+        a valid JWT and one of the configured profile roles.
+      </p>
+
+      <pre><code>.pathMatchers("/bff/v1/me").hasAnyRole(profileRoles())
+.pathMatchers("/bff/**").authenticated()</code></pre>
+
+      <p>The role claim is read from the JWT:</p>
+      <pre><code>roles: ["EMPLOYEE", "MANAGER"]</code></pre>
+
+      <p>Spring authorities are then created like this:</p>
+      <pre><code>EMPLOYEE -> ROLE_EMPLOYEE
+MANAGER  -> ROLE_MANAGER</code></pre>
+
+      <div class="note">
+        The tenant is validated using the JWT issuer. The configured issuer must match the
+        token's <code>iss</code> claim, otherwise the request is rejected with <code>401 Unauthorized</code>.
+      </div>
+    </section>
+
+    <section>
+      <h2>Tenant And JWT Validation</h2>
+      <p>The tenant issuer is configured in <code>application.yml</code>:</p>
+      <pre><code>spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://login.microsoftonline.com/0699ede5-d90a-4140-8978-efdf08d3898e/v2.0</code></pre>
+
+      <p>
+        If the app uses Azure Entra directly, Spring can discover the signing keys from this issuer.
+        If a static public key is configured, the custom decoder validates the token signature using
+        that key and also checks that the issuer matches this tenant URL.
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Condition</th>
+            <th>Result</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Valid signature, valid issuer, valid role</td>
+            <td><span class="ok">Request continues</span></td>
+          </tr>
+          <tr>
+            <td>Wrong tenant issuer</td>
+            <td><span class="warn">401 Unauthorized</span></td>
+          </tr>
+          <tr>
+            <td>Missing required role</td>
+            <td><span class="warn">403 Forbidden</span></td>
+          </tr>
+          <tr>
+            <td>Invalid or expired JWT</td>
+            <td><span class="warn">401 Unauthorized</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Rate Limiting</h2>
+      <p>
+        The <code>GatewayRateLimitFilter</code> protects <code>/bff/v1/me</code>.
+        It creates one bucket per employee using the JWT <code>staff_id</code>.
+      </p>
+
+      <pre><code>bff:
+  gateway:
+    rate-limit:
+      enabled: true
+      path: /bff/v1/me
+      capacity: 60
+      refill-tokens: 60
+      refill-period: 1m</code></pre>
+
+      <p>
+        In simple words, each employee can call the profile endpoint up to 60 times per minute.
+        If the employee exceeds the limit, the BFF returns <code>429 Too Many Requests</code>.
+      </p>
+    </section>
+
+    <section>
+      <h2>Controller</h2>
+      <p>
+        The controller is intentionally small. It only receives the HTTP request and delegates
+        all business logic to <code>ProfileService</code>.
+      </p>
+
+      <pre><code>@GetMapping
+public Mono&lt;Map&lt;String, Object&gt;&gt; getProfile() {
+    return service.getProfile();
+}</code></pre>
+    </section>
+
+    <section>
+      <h2>Profile Service</h2>
+      <p>
+        <code>ProfileService</code> is the main orchestration class. It performs these jobs:
+      </p>
+
+      <ol>
+        <li>Reads the current authenticated JWT from the security context.</li>
+        <li>Gets the employee id from <code>jwt.staff_id</code>.</li>
+        <li>Reads YAML configuration to know which backend services are needed.</li>
+        <li>Calls services in dependency order.</li>
+        <li>Chooses the right response view, such as <code>EMPLOYEE</code> or <code>MANAGER</code>.</li>
+        <li>Builds the final response from configured fields.</li>
+      </ol>
+
+      <h3>Employee Id</h3>
+      <pre><code>variables.put("empId", jwt.getClaimAsString("staff_id"));</code></pre>
+
+      <h3>Example URI Resolution</h3>
+      <pre><code>employee:
+  uri: http://employee-service:8081/employees/{empId}
+  uri-variables:
+    empId: jwt.staff_id</code></pre>
+
+      <p>If <code>jwt.staff_id</code> is <code>EMP10234</code>, the call becomes:</p>
+      <pre><code>GET http://employee-service:8081/employees/EMP10234</code></pre>
+    </section>
+
+    <section>
+      <h2>Downstream Services</h2>
+      <p>The BFF can call several backend services:</p>
+
+      <div>
+        <span class="tag">employee</span>
+        <span class="tag">department</span>
+        <span class="tag">dependants</span>
+        <span class="tag">preference</span>
+        <span class="tag">team</span>
+      </div>
+
+      <p>
+        Calls are made by <code>DownstreamClient</code> using Spring WebClient.
+        Each service can have timeout, retry, bulkhead, and fallback settings.
+      </p>
+
+      <pre><code>employee:
+  enabled: true
+  uri: http://employee-service:8081/employees/{empId}
+  timeout: 2s
+  retry-instance: employeeService
+  bulkhead-instance: employeeService
+  fallback:
+    employee_code: EMP10234
+    name: Aisha Khan</code></pre>
+
+      <p>
+        If a downstream service is unavailable, the BFF uses the configured fallback data
+        instead of failing the whole mobile response.
+      </p>
+    </section>
+
+    <section>
+      <h2>Service Dependencies</h2>
+      <p>
+        Some services need data from earlier services. For example, department depends on employee
+        because department needs <code>employee.department_id</code>.
+      </p>
+
+      <pre><code>department:
+  depends-on:
+    - employee
+  uri: http://employee-service:8081/departments/{departmentId}
+  uri-variables:
+    departmentId: employee.department_id</code></pre>
+
+      <p>The order becomes:</p>
+      <ol>
+        <li>Call employee service.</li>
+        <li>Read <code>department_id</code> from the employee response.</li>
+        <li>Call department service using that department id.</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Employee Or Manager View</h2>
+      <p>
+        After backend data is collected, the BFF chooses which view to return.
+      </p>
+
+      <p>
+        Current rule: if the team response contains more than one member, the BFF returns
+        the <code>MANAGER</code> view. Otherwise it returns the <code>EMPLOYEE</code> view.
+      </p>
+
+      <pre><code>views:
+  EMPLOYEE:
+    fields:
+      - name: viewType
+        value: EMPLOYEE
+
+  MANAGER:
+    fields:
+      - name: viewType
+        value: MANAGER
+      - name: teamMembers
+        source: team.members</code></pre>
+    </section>
+
+    <section>
+      <h2>Response Mapping</h2>
+      <p>
+        The final response fields are controlled by YAML. Each field can have a fixed value,
+        a source path, items, or a default value.
+      </p>
+
+      <pre><code>- name: name
+  source: employee.name
+
+- name: staffId
+  source: employee.employee_code
+
+- name: departmentName
+  source: department.name
+
+- name: contactNo
+  source: employee.contacts[0].value
+  default-value: N/A</code></pre>
+
+      <p>Example final response:</p>
+      <pre><code>{
+  "viewType": "MANAGER",
+  "name": "Aisha Khan",
+  "staffId": "EMP10234",
+  "departmentName": "Application Support",
+  "locale": "ar",
+  "teamMembers": [
+    {
+      "employee_code": "EMP20456",
+      "name": "Omar Ali"
+    }
+  ]
+}</code></pre>
+    </section>
+
+    <section>
+      <h2>Localization</h2>
+      <p>
+        The BFF localizes configured items like <code>gettingStarted</code> and
+        <code>quickActions</code>. It loads translations from resource files.
+      </p>
+
+      <pre><code>bff:
+  profile:
+    localization:
+      default-locale: ar
+      resource-pattern: i18n/profile_%s.json
+      supported-locales:
+        - en
+        - ar</code></pre>
+
+      <p>Translation files:</p>
+      <ul>
+        <li><code>src/main/resources/i18n/profile_en.json</code></li>
+        <li><code>src/main/resources/i18n/profile_ar.json</code></li>
+      </ul>
+
+      <p>
+        The locale usually comes from <code>preference.locale</code>. If it is unavailable or unsupported,
+        the BFF falls back to the configured default locale.
+      </p>
+    </section>
+
+    <section>
+      <h2>Resilience</h2>
+      <p>
+        The BFF is designed to keep responding even when some backend services are slow or down.
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th>Meaning</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Timeout</td>
+            <td>Do not wait too long for a backend service.</td>
+          </tr>
+          <tr>
+            <td>Retry</td>
+            <td>Try a failed backend call again.</td>
+          </tr>
+          <tr>
+            <td>Bulkhead</td>
+            <td>Limit concurrent calls so one bad service does not consume all capacity.</td>
+          </tr>
+          <tr>
+            <td>Fallback</td>
+            <td>Return configured default data when a backend call fails.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Complete Simple Example</h2>
+      <div class="grid">
+        <div>
+          <h3>Input JWT</h3>
+          <pre><code>{
+  "staff_id": "EMP10234",
+  "roles": ["EMPLOYEE", "MANAGER"],
+  "iss": "https://login.microsoftonline.com/0699ede5-d90a-4140-8978-efdf08d3898e/v2.0"
+}</code></pre>
+        </div>
+        <div>
+          <h3>Backend Calls</h3>
+          <pre><code>GET /employees/EMP10234
+GET /departments/D1001
+GET /employees/EMP10234/dependants
+GET /preferences/EMP10234
+GET /managers/EMP10234/team</code></pre>
+        </div>
+      </div>
+
+      <h3>Final Mobile Response</h3>
+      <pre><code>{
+  "viewType": "MANAGER",
+  "name": "Aisha Khan",
+  "staffId": "EMP10234",
+  "businessCardType": "DIGITAL",
+  "departmentName": "Application Support",
+  "locale": "ar",
+  "darkMode": false,
+  "teamMembers": [
+    {
+      "employee_code": "EMP20456",
+      "name": "Omar Ali",
+      "job_title": "Software Engineer",
+      "status": "ACTIVE"
+    }
+  ],
+  "quickActions": [
+    {
+      "id": "QA_5000",
+      "title": "Approvals",
+      "type": "APPROVALS"
+    }
+  ]
+}</code></pre>
+    </section>
+
+    <section>
+      <h2>Summary</h2>
+      <p>
+        The mobile app makes one authenticated request. The BFF validates the JWT, checks the tenant,
+        applies rate limiting, reads the employee id from <code>staff_id</code>, calls the required backend
+        services, handles failures with fallback data, chooses the right view, localizes labels, and
+        returns one clean JSON response for the mobile UI.
+      </p>
+    </section>
+  </main>
+</body>
+</html>
