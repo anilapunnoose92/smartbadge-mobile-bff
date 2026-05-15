@@ -1,0 +1,42 @@
+{
+  "viewType": "MANAGER",
+  "profile": {
+    "name": "Aisha Khan",
+    "staffId": "EMP10234",
+    "businessCardType": "DIGITAL",
+    "image": "iVBORw0KGgoAAAANSUhEUg...",
+    "contactNo": "+9715XXXXXXX",
+    "role": "Senior Software Engineer",
+    "grade": "IT.07",
+    "departmentId": "D1001",
+    "locale": "en",
+    "darkMode": true
+  },
+  "gettingStarted": [
+    {
+      "widgetId": "2",
+      "actionId": "WI_2000",
+      "title": "Add Bank Details",
+      "subtitle": "Required for payroll setup",
+      "displayOrder": "2"
+    }
+  ],
+  "quickActions": [
+    {
+      "actionId": "QA_1002",
+      "title": "Apply Leave",
+      "displayOrder": 3
+    }
+  ],
+  "upcomingLeaves": {
+    "leaveBalance": 18.5,
+    "leaves": [
+      {
+        "title": "Annual Leave",
+        "startDate": "2026-02-10",
+        "endDate": "2026-02-14",
+        "status": "PENDING"
+      }
+    ]
+  }
+}

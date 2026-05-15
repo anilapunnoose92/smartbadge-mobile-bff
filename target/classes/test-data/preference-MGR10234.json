@@ -1,0 +1,53 @@
+{
+  "type": "userpref",
+  "userId": "MGR10234",
+  "preferences": {
+    "theme": "light",
+    "language": "en",
+    "fontSize": "medium",
+    "defaultScreen": "dashboard",
+    "timeZone": "Asia/Dubai",
+    "dateFormat": "dd-MM-yyyy"
+  },
+  "locale": "en",
+  "darkMode": false,
+  "gettingStarted": [
+    {
+      "widgetId": "1",
+      "actionId": "WI_3000",
+      "title": "Add Dependants",
+      "subtitle": "Family insurance coverage",
+      "displayOrder": "1"
+    },
+    {
+      "widgetId": "2",
+      "actionId": "WI_2000",
+      "title": "Add Bank Details",
+      "subtitle": "Required for payroll setup",
+      "displayOrder": "2"
+    }
+  ],
+  "quickActions": [
+    {
+      "actionId": "QA_1002",
+      "title": "Apply Leave",
+      "route": "/leave/apply",
+      "icon": "leave",
+      "displayOrder": 1
+    },
+    {
+      "actionId": "QA_1003",
+      "title": "Team Timesheets",
+      "route": "/timesheets/team",
+      "icon": "timesheet",
+      "displayOrder": 2
+    },
+    {
+      "actionId": "QA_1004",
+      "title": "Leave Approvals",
+      "route": "/leave/approvals",
+      "icon": "approval",
+      "displayOrder": 3
+    }
+  ]
+}

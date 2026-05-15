@@ -1,0 +1,29 @@
+{
+  "WI_1000": {
+    "title": "Complete Profile",
+    "subtitle": "Keep your employment details up to date"
+  },
+  "WI_2000": {
+    "title": "Add Bank Details",
+    "subtitle": "Required for payroll setup"
+  },
+  "WI_3000": {
+    "title": "Add Dependants",
+    "subtitle": "Family insurance coverage"
+  },
+  "QA_1000": {
+    "title": "Timesheets"
+  },
+  "QA_1001": {
+    "title": "Search Employee"
+  },
+  "QA_1002": {
+    "title": "Apply Leave"
+  },
+  "QA_1003": {
+    "title": "Team Leave"
+  },
+  "QA_1004": {
+    "title": "Approve Requests"
+  }
+}

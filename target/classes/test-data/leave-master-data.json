@@ -1,0 +1,22 @@
+{
+  "managerDetails": [
+    {
+      "staffId": "MGR10234",
+      "name": "Sanjay Dutta"
+    }
+  ],
+  "leaveTypes": [
+    {
+      "leaveId": "AL",
+      "leaveType": "Annual Leave"
+    },
+    {
+      "leaveId": "SL",
+      "leaveType": "Sick Leave"
+    },
+    {
+      "leaveId": "EL",
+      "leaveType": "Emergency Leave"
+    }
+  ]
+}

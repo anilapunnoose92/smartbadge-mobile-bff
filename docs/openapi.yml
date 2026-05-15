@@ -1,0 +1,514 @@
+openapi: 3.0.3
+info:
+  title: SmartBadge Mobile BFF API
+  version: "1.0.0"
+  description: |
+    API contract for the SmartBadge Mobile BFF.
+
+    This specification captures the externally visible HTTP API. It can be used
+    to generate server stubs, client SDKs, and API documentation. The generated
+    project still needs the business logic, Spring configuration, i18n files,
+    static test data, Docker files, and security settings described in
+    project-regeneration.md.
+servers:
+  - url: http://localhost:8080
+    description: Local development server
+tags:
+  - name: Profile
+    description: Current user profile and dashboard data
+  - name: Leave
+    description: Leave master data, submission, and requests
+security:
+  - bearerAuth: []
+paths:
+  /bff/v1/me:
+    post:
+      tags:
+        - Profile
+      operationId: getCurrentUserProfile
+      summary: Get current user's SmartBadge profile
+      description: |
+        Returns the authenticated user's profile, getting-started widgets,
+        quick actions, and upcoming leave data. The implementation derives
+        staff identity from the bearer JWT. The optional Accept-Language header
+        controls localized profile content when translations exist.
+      parameters:
+        - name: Accept-Language
+          in: header
+          required: false
+          description: Preferred response language. Supported values are English and Arabic.
+          schema:
+            type: string
+            examples:
+              - en
+              - ar
+              - en-US,en;q=0.9,ar;q=0.8
+      responses:
+        "200":
+          description: Profile response. Business errors are returned in the same envelope with success=false.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfileEnvelope"
+              examples:
+                success:
+                  summary: Successful manager profile
+                  value:
+                    error: null
+                    success: true
+                    timestamp: "2026-05-12T19:16:17.8527883Z"
+                    data:
+                      viewType: MANAGER
+                      profile:
+                        name: Aisha Khan
+                        staffId: EMP10234
+                        businessCardType: DIGITAL
+                        image: iVBORw0KGgoAAAANSUhEUg...
+                        contactNo: "+9715XXXXXXX"
+                        role: Senior Software Engineer
+                        grade: IT.07
+                        departmentId: D1001
+                        locale: en
+                        darkMode: true
+                      gettingStarted:
+                        - widgetId: "2"
+                          actionId: WI_2000
+                          title: Add Bank Details
+                          subtitle: Required for payroll setup
+                          displayOrder: "2"
+                      quickActions:
+                        - actionId: QA_1002
+                          title: Apply Leave
+                          displayOrder: 3
+                      upcomingLeaves:
+                        leaveBalance: 18.5
+                        leaves:
+                          - title: Annual Leave
+                            startDate: "2026-02-10"
+                            endDate: "2026-02-14"
+                            status: PENDING
+                downstreamError:
+                  summary: Downstream service failure
+                  value:
+                    error:
+                      errorCode: DOWNSTREAM_ERROR
+                      errorMessage: Downstream service failed
+                    success: false
+                    timestamp: "2026-05-12T19:16:17.8527883Z"
+                    data: null
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /smartbadge/bff/api/v1/leave:
+    get:
+      tags:
+        - Leave
+      operationId: getLeaveMasterData
+      summary: Get leave master data
+      responses:
+        "200":
+          description: Leave master data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LeaveMasterDataEnvelope"
+              example:
+                error: null
+                success: true
+                timestamp: "2026-05-12T19:16:17.8527883Z"
+                data:
+                  managerDetails:
+                    - staffId: MGR10234
+                      name: Sanjay Dutta
+                  leaveTypes:
+                    - leaveId: AL
+                      leaveType: Annual Leave
+                    - leaveId: SL
+                      leaveType: Sick Leave
+                    - leaveId: EL
+                      leaveType: Emergency Leave
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /smartbadge/bff/api/v1/leave/submit:
+    post:
+      tags:
+        - Leave
+      operationId: submitLeaveRequest
+      summary: Submit a leave request
+      description: |
+        Accepts a leave request payload. The current implementation accepts a
+        flexible JSON object and returns a generated reference ID.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LeaveSubmitRequest"
+            example:
+              leaveId: AL
+              fromDate: "2026-02-10"
+              toDate: "2026-02-14"
+              noOfDays: "5"
+              reason: Annual vacation
+              managerStaffId: MGR10234
+      responses:
+        "200":
+          description: Leave submission reference
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LeaveSubmitEnvelope"
+              example:
+                error: null
+                success: true
+                timestamp: "2026-05-12T19:16:17.8527883Z"
+                data:
+                  referenceId: L1A2B3C4
+        "400":
+          description: Invalid request payload
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /smartbadge/bff/api/v1/leave/requests:
+    get:
+      tags:
+        - Leave
+      operationId: getLeaveRequests
+      summary: Get employee leave requests
+      responses:
+        "200":
+          description: Employee leave requests
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LeaveRequestsEnvelope"
+              example:
+                error: null
+                success: true
+                timestamp: "2026-05-12T19:16:17.8527883Z"
+                data:
+                  employees:
+                    - employeeId: EMP10234
+                      employeeName: Aisha Khan
+                      fromDate: "2026-02-10"
+                      toDate: "2026-02-14"
+                      noOfDays: "5"
+                      reason: Annual vacation
+                    - employeeId: EMP20456
+                      employeeName: Omar Ali
+                      fromDate: "2026-02-22"
+                      toDate: "2026-02-23"
+                      noOfDays: "2"
+                      reason: Medical leave
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Azure Entra ID JWT bearer token. Local profile can use the mock JWT configuration.
+  responses:
+    Unauthorized:
+      description: Missing, invalid, or expired bearer token
+    TooManyRequests:
+      description: Rate limit exceeded
+  schemas:
+    BaseEnvelope:
+      type: object
+      required:
+        - error
+        - success
+        - timestamp
+        - data
+      properties:
+        error:
+          nullable: true
+          oneOf:
+            - $ref: "#/components/schemas/ErrorInfo"
+        success:
+          type: boolean
+        timestamp:
+          type: string
+          format: date-time
+        data:
+          nullable: true
+          description: Endpoint-specific response data
+    ErrorInfo:
+      type: object
+      required:
+        - errorCode
+        - errorMessage
+      properties:
+        errorCode:
+          type: string
+          example: DOWNSTREAM_ERROR
+        errorMessage:
+          type: string
+          example: Downstream service failed
+    ProfileEnvelope:
+      allOf:
+        - $ref: "#/components/schemas/BaseEnvelope"
+        - type: object
+          properties:
+            data:
+              nullable: true
+              $ref: "#/components/schemas/ProfileData"
+    ProfileData:
+      type: object
+      required:
+        - viewType
+        - profile
+      properties:
+        viewType:
+          type: string
+          enum:
+            - EMPLOYEE
+            - MANAGER
+        profile:
+          $ref: "#/components/schemas/Profile"
+        gettingStarted:
+          type: array
+          items:
+            $ref: "#/components/schemas/GettingStartedItem"
+        quickActions:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuickAction"
+        upcomingLeaves:
+          $ref: "#/components/schemas/UpcomingLeaves"
+    Profile:
+      type: object
+      properties:
+        name:
+          type: string
+          example: Aisha Khan
+        staffId:
+          type: string
+          example: EMP10234
+        businessCardType:
+          type: string
+          example: DIGITAL
+        image:
+          type: string
+          description: Base64 encoded profile image.
+        contactNo:
+          type: string
+          example: "+9715XXXXXXX"
+        role:
+          type: string
+          example: Senior Software Engineer
+        grade:
+          type: string
+          example: IT.07
+        departmentId:
+          type: string
+          example: D1001
+        locale:
+          type: string
+          example: en
+        darkMode:
+          type: boolean
+          example: true
+      additionalProperties: true
+    GettingStartedItem:
+      type: object
+      properties:
+        widgetId:
+          type: string
+          example: "2"
+        actionId:
+          type: string
+          example: WI_2000
+        title:
+          type: string
+          example: Add Bank Details
+        subtitle:
+          type: string
+          example: Required for payroll setup
+        displayOrder:
+          oneOf:
+            - type: string
+            - type: integer
+          example: "2"
+      additionalProperties: true
+    QuickAction:
+      type: object
+      properties:
+        actionId:
+          type: string
+          example: QA_1002
+        title:
+          type: string
+          example: Apply Leave
+        displayOrder:
+          oneOf:
+            - type: string
+            - type: integer
+          example: 3
+      additionalProperties: true
+    UpcomingLeaves:
+      type: object
+      properties:
+        leaveBalance:
+          type: number
+          format: double
+          example: 18.5
+        leaves:
+          type: array
+          items:
+            $ref: "#/components/schemas/UpcomingLeave"
+      additionalProperties: true
+    UpcomingLeave:
+      type: object
+      properties:
+        title:
+          type: string
+          example: Annual Leave
+        startDate:
+          type: string
+          format: date
+          example: "2026-02-10"
+        endDate:
+          type: string
+          format: date
+          example: "2026-02-14"
+        status:
+          type: string
+          example: PENDING
+      additionalProperties: true
+    LeaveMasterDataEnvelope:
+      allOf:
+        - $ref: "#/components/schemas/BaseEnvelope"
+        - type: object
+          properties:
+            data:
+              $ref: "#/components/schemas/LeaveMasterData"
+    LeaveMasterData:
+      type: object
+      required:
+        - managerDetails
+        - leaveTypes
+      properties:
+        managerDetails:
+          type: array
+          items:
+            $ref: "#/components/schemas/ManagerDetail"
+        leaveTypes:
+          type: array
+          items:
+            $ref: "#/components/schemas/LeaveType"
+    ManagerDetail:
+      type: object
+      required:
+        - staffId
+        - name
+      properties:
+        staffId:
+          type: string
+          example: MGR10234
+        name:
+          type: string
+          example: Sanjay Dutta
+    LeaveType:
+      type: object
+      required:
+        - leaveId
+        - leaveType
+      properties:
+        leaveId:
+          type: string
+          example: AL
+        leaveType:
+          type: string
+          example: Annual Leave
+    LeaveSubmitRequest:
+      type: object
+      description: Flexible request body accepted by the current implementation.
+      properties:
+        leaveId:
+          type: string
+          example: AL
+        fromDate:
+          type: string
+          format: date
+          example: "2026-02-10"
+        toDate:
+          type: string
+          format: date
+          example: "2026-02-14"
+        noOfDays:
+          oneOf:
+            - type: string
+            - type: number
+          example: "5"
+        reason:
+          type: string
+          example: Annual vacation
+        managerStaffId:
+          type: string
+          example: MGR10234
+      additionalProperties: true
+    LeaveSubmitEnvelope:
+      allOf:
+        - $ref: "#/components/schemas/BaseEnvelope"
+        - type: object
+          properties:
+            data:
+              $ref: "#/components/schemas/LeaveSubmitData"
+    LeaveSubmitData:
+      type: object
+      required:
+        - referenceId
+      properties:
+        referenceId:
+          type: string
+          pattern: "^L[A-Z0-9]{7}$"
+          example: L1A2B3C4
+    LeaveRequestsEnvelope:
+      allOf:
+        - $ref: "#/components/schemas/BaseEnvelope"
+        - type: object
+          properties:
+            data:
+              $ref: "#/components/schemas/LeaveRequestsData"
+    LeaveRequestsData:
+      type: object
+      required:
+        - employees
+      properties:
+        employees:
+          type: array
+          items:
+            $ref: "#/components/schemas/LeaveRequestEmployee"
+    LeaveRequestEmployee:
+      type: object
+      required:
+        - employeeId
+        - employeeName
+        - fromDate
+        - toDate
+        - noOfDays
+        - reason
+      properties:
+        employeeId:
+          type: string
+          example: EMP10234
+        employeeName:
+          type: string
+          example: Aisha Khan
+        fromDate:
+          type: string
+          format: date
+          example: "2026-02-10"
+        toDate:
+          type: string
+          format: date
+          example: "2026-02-14"
+        noOfDays:
+          type: string
+          example: "5"
+        reason:
+          type: string
+          example: Annual vacation

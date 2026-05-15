@@ -1,0 +1,47 @@
+{
+  "type": "userpref",
+  "userId": "EMP10234",
+  "preferences": {
+    "theme": "dark",
+    "language": "ar",
+    "fontSize": "medium",
+    "defaultScreen": "dashboard",
+    "timeZone": "Asia/Dubai",
+    "dateFormat": "dd-MM-yyyy"
+  },
+  "locale": "ar",
+  "darkMode": true,
+  "gettingStarted": [
+    {
+      "widgetId": "1",
+      "actionId": "WI_3000",
+      "title": "Add Dependants",
+      "subtitle": "Family insurance coverage",
+      "displayOrder": "1"
+    },
+    {
+      "widgetId": "2",
+      "actionId": "WI_2000",
+      "title": "Add Bank Details",
+      "subtitle": "Required for payroll setup",
+      "displayOrder": "2"
+    }
+  ],
+  "quickActions": [
+    {
+      "actionId": "QA_1000",
+      "title": "Timesheets",
+      "displayOrder": 1
+    },
+    {
+      "actionId": "QA_1001",
+      "title": "Search Employee",
+      "displayOrder": 2
+    },
+    {
+      "actionId": "QA_1002",
+      "title": "Apply Leave",
+      "displayOrder": 3
+    }
+  ]
+}

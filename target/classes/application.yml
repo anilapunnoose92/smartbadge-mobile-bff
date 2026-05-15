@@ -1,0 +1,184 @@
+server:
+  port: 8080
+
+logging:
+  file:
+    path: logs
+
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://login.microsoftonline.com/0699ede5-d90a-4140-8978-efdf08d3898e/v2.0
+
+bff:
+  gateway:
+    rate-limit:
+      enabled: true
+      path: /bff/v1/me
+      capacity: 60
+      refill-tokens: 60
+      refill-period: 1m
+  profile:
+    localization:
+      default-locale: en
+      supported-locales:
+        - en
+        - ar
+      resource-pattern: classpath:i18n/profile_%s.json
+    services:
+      employee:
+        enabled: true
+        uri: http://localhost:8090/api/v1/adl/user/{staffId}
+        timeout: 75s
+        retry-instance: employeeService
+        bulkhead-instance: employeeService
+        static-data-path: classpath:test-data/employee.json
+        fallback-uri-variables:
+          staffId: S4861934
+        uri-variables:
+          staffId: jwt.staff_id
+      preference:
+        enabled: true
+        uri: http://localhost:8091/api/v1/{staffId}/preferences
+        timeout: 75s
+        retry-instance: preferenceService
+        bulkhead-instance: preferenceService
+        static-data-path: classpath:test-data/preference.json
+        fallback-uri-variables:
+          staffId: S485311
+        uri-variables:
+          staffId: jwt.staff_id
+    view-priority:
+      - MANAGER
+      - EMPLOYEE
+    views:
+      EMPLOYEE:
+        getting-started-widget-ids:
+          - WI_1000
+          - WI_2000
+          - WI_3000
+        quick-action-ids:
+          - QA_1000
+          - QA_1001
+          - QA_1002
+        fields:
+          - name: viewType
+            value: EMPLOYEE
+          - name: name
+            source: employee.name
+          - name: staffId
+            source: employee.staffId
+          - name: businessCardType
+            source: employee.businessCardType
+          - name: image
+            source: employee.image
+          - name: contactNo
+            source: employee.contacts[0].value
+            default-value: N/A
+          - name: role
+            source: employee.jobTitle
+            default-value: Engineer
+          - name: grade
+            source: employee.grade
+            default-value: G5
+          - name: departmentId
+            source: employee.department_id
+          - name: locale
+            source: preference.locale
+          - name: darkMode
+            source: preference.darkMode
+          - name: gettingStarted
+            source: preference.gettingStarted
+          - name: quickActions
+            source: preference.quickActions
+          - name: upcomingLeaves
+            source: employee.leaveDocumentDto
+      MANAGER:
+        getting-started-widget-ids:
+          - WI_1000
+          - WI_2000
+          - WI_3000
+        quick-action-ids:
+          - QA_1002
+          - QA_1003
+          - QA_1004
+        fields:
+          - name: viewType
+            value: MANAGER
+          - name: name
+            source: employee.name
+          - name: staffId
+            source: employee.staffId
+          - name: businessCardType
+            source: employee.businessCardType
+          - name: image
+            source: employee.image
+          - name: contactNo
+            source: employee.contacts[0].value
+            default-value: N/A
+          - name: role
+            source: employee.jobTitle
+            default-value: Engineer
+          - name: grade
+            source: employee.grade
+            default-value: G5
+          - name: departmentId
+            source: employee.department_id
+          - name: locale
+            source: preference.locale
+          - name: darkMode
+            source: preference.darkMode
+          - name: gettingStarted
+            source: preference.gettingStarted
+          - name: quickActions
+            source: preference.quickActions
+          - name: upcomingLeaves
+            source: employee.leaveDocumentDto
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      employeeService:
+        slidingWindowSize: 5
+        failureRateThreshold: 50
+      preferenceService:
+        slidingWindowSize: 5
+        failureRateThreshold: 50
+
+  retry:
+    instances:
+      employeeService:
+        maxAttempts: 3
+        waitDuration: 500ms
+      preferenceService:
+        maxAttempts: 3
+        waitDuration: 500ms
+
+  bulkhead:
+    instances:
+      employeeService:
+        maxConcurrentCalls: 100
+        maxWaitDuration: 0
+      preferenceService:
+        maxConcurrentCalls: 50
+        maxWaitDuration: 0
+
+---
+spring:
+  config:
+    activate:
+      on-profile: local
+
+bff:
+  security:
+    jwt:
+      mock:
+        enabled: true
+  profile:
+    services:
+      employee:
+        uri:
+      preference:
+        uri:
